@@ -38,6 +38,15 @@ def test_auto_resolve_post_predictions(conn, tmp_path):
     assert [r["id"] for r in predict.open_predictions(conn)] == [waiting]
 
 
+def test_post_note_is_the_post_not_its_working_file(conn, tmp_path):
+    folder = tmp_path / "BrainSync" / "blog" / "posts" / "2026" / "11" / "six-months"
+    _post(folder, "six-months", "published", "2026-11-01")
+    _post(folder, "six-months-working", "working")
+    pid = predict.add(conn, "six months ships", 0.65, date(2026, 11, 11), post="six-months")
+    got = dict(predict.auto_resolve(conn, tmp_path / "BrainSync", date(2026, 11, 12)))
+    assert got == {pid: True}
+
+
 ITEM = """---
 human_score: null
 self_score: 0.35

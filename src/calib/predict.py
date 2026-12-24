@@ -43,7 +43,12 @@ def find_post_note(brainsync: Path, post: str) -> Path | None:
         if p.is_file():
             return p
     blog = brainsync / "blog"
-    matches = sorted(p for p in blog.rglob("*.md") if post in p.stem or post in p.parent.name)
+    exact = sorted(p for p in blog.rglob(f"{post}.md"))
+    if exact:
+        return exact[0]
+    matches = sorted(
+        p for p in blog.rglob("*.md") if (post in p.stem or post in p.parent.name) and not p.stem.endswith("-working")
+    )
     return matches[0] if matches else None
 
 
